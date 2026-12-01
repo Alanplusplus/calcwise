@@ -9,6 +9,8 @@ import { REPORT as SIX_FIGURE, US_RESULT as SIX_FIGURE_US, STATE_RESULTS as SIX_
 import { REPORT as PROPERTY_TAX, US_RESULT as PROPERTY_TAX_US, STATE_RESULTS as PROPERTY_TAX_STATES } from "./property-tax-by-state";
 import { REPORT as SELF_EMPLOYED, US_RESULT as SELF_EMPLOYED_US, STATE_RESULTS as SELF_EMPLOYED_STATES } from "./self-employment-by-state";
 import { REPORT as COMMUTE, US_RESULT as COMMUTE_US, STATE_RESULTS as COMMUTE_STATES } from "./commute-time-by-state";
+import { REPORT as INVESTMENT, US_RESULT as INVESTMENT_US, STATE_RESULTS as INVESTMENT_STATES } from "./investment-income-by-state";
+import { REPORT as EDUCATION, US_RESULT as EDUCATION_US, STATE_RESULTS as EDUCATION_STATES } from "./education-earnings-by-state";
 
 export interface ReportListing {
   slug: string;
@@ -21,6 +23,24 @@ export interface ReportListing {
 }
 
 export const reports: ReportListing[] = [
+  {
+    slug: INVESTMENT.slug,
+    path: INVESTMENT.path,
+    title: "Investment Income by State: Who Earns Interest, Dividends, and Rent",
+    description: `Share of households with interest, dividend, or net rental income (${INVESTMENT_US.invShare.pct.toFixed(1)}% nationally) in all 50 states and DC, the mean amount, investment income per household from $${Math.round(INVESTMENT_STATES[INVESTMENT_STATES.length - 1].invPerHh.value).toLocaleString("en-US")} to $${Math.round(INVESTMENT_STATES[0].invPerHh.value).toLocaleString("en-US")} ($${Math.round(INVESTMENT_US.invPerHh.value).toLocaleString("en-US")} nationally), and its share of household income.`,
+    datePublished: INVESTMENT.datePublished,
+    dateModified: INVESTMENT.dateModified,
+    dataSource: `Census ACS ${INVESTMENT.acsYear} 1-year (B19054, B19064, B19025, B19013)`,
+  },
+  {
+    slug: EDUCATION.slug,
+    path: EDUCATION.path,
+    title: "Education and Earnings by State: What a Degree Pays and Who Has One",
+    description: `Median earnings by education level in all 50 states and DC, the bachelor's degree premium over a high school diploma ($${EDUCATION_US.premium.value.toLocaleString("en-US")} a year nationally, from $${Math.round(EDUCATION_STATES[EDUCATION_STATES.length - 1].premium.value).toLocaleString("en-US")} to $${Math.round(EDUCATION_STATES[0].premium.value).toLocaleString("en-US")}), the share of adults with a degree (${EDUCATION_US.baPlus.pct.toFixed(1)}%), and unemployment by education.`,
+    datePublished: EDUCATION.datePublished,
+    dateModified: EDUCATION.dateModified,
+    dataSource: `Census ACS ${EDUCATION.acsYear} 1-year (B15003, B20004, B23006, B19013), Federal Student Aid Direct Loan rate`,
+  },
   {
     slug: COMMUTE.slug,
     path: COMMUTE.path,

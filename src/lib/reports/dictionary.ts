@@ -1,5 +1,5 @@
 /**
- * Data dictionary for the eleven CSV downloads.
+ * Data dictionary for the thirteen CSV downloads.
  *
  * The rows are generated from each report's CSV_HEADER, so the dictionary always lists exactly the
  * columns the file has, in the file's order. TypeScript refuses to compile when a column has no entry
@@ -21,6 +21,8 @@ import * as sixFigure from "./six-figure-households-by-state";
 import * as propertyTax from "./property-tax-by-state";
 import * as selfEmployment from "./self-employment-by-state";
 import * as commute from "./commute-time-by-state";
+import * as investment from "./investment-income-by-state";
+import * as education from "./education-earnings-by-state";
 import { csvFilename } from "./csv";
 import type { ReportSlug } from "./press";
 
@@ -471,8 +473,64 @@ const commuteDict = build(CT.slug, CT, commute.CSV_HEADER, "1 = the longest mean
   median_household_income_usd: d(USD_YR, "Median household income", "B19013_001"),
 });
 
+// ---- Investment income --------------------------------------------------------------------------------------------------
+
+const IV = investment.REPORT;
+
+const investmentDict = build(IV.slug, IV, investment.CSV_HEADER, "1 = the most investment income per household", {
+  households: d("households", "Households", "B19054_001"),
+  households_with_investment_income: d("households", "Households with interest, dividends, or net rental income", "B19054_002"),
+  households_with_investment_income_pct: d(PCT, "Households with interest, dividends, or net rental income as a share of all households", "B19054"),
+  investment_income_aggregate_usd: d(USD, "Aggregate interest, dividends, and net rental income of households in the past 12 months, in 2025 dollars. The Census Bureau rounds it to a multiple of $100", "B19064_001"),
+  investment_income_mean_per_recipient_household_usd: d(USD_YR, "Mean interest, dividend, and net rental income of the households that report it: aggregate divided by households with the income", "B19064_001 over B19054_002"),
+  investment_income_per_household_usd: d(USD_YR, "Aggregate investment income divided by all households, counting households with none", "B19064_001 over B19054_001"),
+  investment_income_pct_of_aggregate_household_income: d(PCT, "Aggregate interest, dividends, and net rental income as a share of the aggregate income of all households from every source", "B19064_001 over B19025_001"),
+  aggregate_household_income_usd: d(USD, "Aggregate income of all households from every source in the past 12 months, in 2025 dollars. The Census Bureau rounds it to a multiple of $100", "B19025_001"),
+  implied_balance_per_household_at_assumed_yield_usd: d(USD, `Investment income per household divided by an assumed yield of ${IV.yieldPct}%: a what-if for the money that would produce it, not a measured balance`, "Calculated from B19064_001, B19054_001"),
+  median_household_income_usd: d(USD_YR, "Median household income", "B19013_001"),
+});
+
+// ---- Education and earnings ---------------------------------------------------------------------------------------------
+
+const ED = education.REPORT;
+const ED_LOAN = `What-if, the same in every row: a $${ED.loanBalance.toLocaleString("en-US")} balance at ${ED.loanRatePct.toFixed(2)}%, standard ${ED.loanTermYears}-year plan; Federal Student Aid rate for 2026-27`;
+
+const educationDict = build(ED.slug, ED, education.CSV_HEADER, "1 = the largest dollar premium of a bachelor's degree over a high school diploma", {
+  population_25plus: d("people", "Population 25 years and over", "B15003_001"),
+  bachelors_degree_or_higher_pct: d(PCT, "People 25 and over with a bachelor's, master's, professional, or doctorate degree, as a share of people 25 and over", "B15003_020 to _023 over _001"),
+  less_than_high_school_pct: d(PCT, "People 25 and over who did not graduate from high school, as a share of people 25 and over", "B15003_002 to _014 over _001"),
+  high_school_graduate_pct: d(PCT, "People 25 and over whose highest attainment is a high school diploma or a GED, as a share of people 25 and over", "B15003_015, _016 over _001"),
+  some_college_or_associate_pct: d(PCT, "People 25 and over whose highest attainment is some college or an associate's degree, as a share of people 25 and over", "B15003_017 to _019 over _001"),
+  bachelors_degree_pct: d(PCT, "People 25 and over whose highest attainment is a bachelor's degree, as a share of people 25 and over", "B15003_020 over _001"),
+  graduate_or_professional_degree_pct: d(PCT, "People 25 and over whose highest attainment is a master's, professional, or doctorate degree, as a share of people 25 and over", "B15003_021 to _023 over _001"),
+  median_earnings_all_25plus_usd: d(USD_YR, "Median earnings in the past 12 months of people 25 and over with earnings, in 2025 dollars. Includes part-time and part-year workers", "B20004_001"),
+  median_earnings_less_than_high_school_usd: d(USD_YR, "Median earnings of people 25 and over with earnings whose highest attainment is less than high school", "B20004_002"),
+  median_earnings_high_school_graduate_usd: d(USD_YR, "Median earnings of people 25 and over with earnings whose highest attainment is a high school diploma or equivalent", "B20004_003"),
+  median_earnings_some_college_or_associate_usd: d(USD_YR, "Median earnings of people 25 and over with earnings whose highest attainment is some college or an associate's degree", "B20004_004"),
+  median_earnings_bachelors_degree_usd: d(USD_YR, "Median earnings of people 25 and over with earnings whose highest attainment is a bachelor's degree", "B20004_005"),
+  median_earnings_graduate_or_professional_usd: d(USD_YR, "Median earnings of people 25 and over with earnings whose highest attainment is a graduate or professional degree", "B20004_006"),
+  bachelors_premium_over_high_school_usd: d(USD_YR, "Median earnings with a bachelor's degree minus median earnings with a high school diploma: a difference between two groups, not what a degree causes", "B20004_005 minus _003"),
+  bachelors_to_high_school_earnings_ratio: d("ratio", "Median earnings with a bachelor's degree divided by median earnings with a high school diploma", "B20004_005 over _003"),
+  graduate_premium_over_bachelors_usd: d(USD_YR, "Median earnings with a graduate or professional degree minus median earnings with a bachelor's degree", "B20004_006 minus _005"),
+  bachelors_premium_over_assumed_career_usd: d(USD, `The bachelor's premium held for ${ED.careerYears} years: a what-if with no discounting, raises, or tax`, "B20004_005 minus _003, times the assumed years"),
+  unemployment_rate_less_than_high_school_pct: d(PCT, "Unemployed civilians 25 to 64 with less than high school, as a share of their civilian labor force", "B23006_007 over _005"),
+  unemployment_rate_high_school_graduate_pct: d(PCT, "Unemployed civilians 25 to 64 with a high school diploma or equivalent, as a share of their civilian labor force", "B23006_014 over _012"),
+  unemployment_rate_some_college_or_associate_pct: d(PCT, "Unemployed civilians 25 to 64 with some college or an associate's degree, as a share of their civilian labor force", "B23006_021 over _019"),
+  unemployment_rate_bachelors_degree_or_higher_pct: d(PCT, "Unemployed civilians 25 to 64 with a bachelor's degree or higher, as a share of their civilian labor force", "B23006_028 over _026"),
+  employment_rate_less_than_high_school_pct: d(PCT, "Employed civilians as a share of all people 25 to 64 with less than high school", "B23006_006 over _002"),
+  employment_rate_high_school_graduate_pct: d(PCT, "Employed civilians as a share of all people 25 to 64 with a high school diploma or equivalent", "B23006_013 over _009"),
+  employment_rate_some_college_or_associate_pct: d(PCT, "Employed civilians as a share of all people 25 to 64 with some college or an associate's degree", "B23006_020 over _016"),
+  employment_rate_bachelors_degree_or_higher_pct: d(PCT, "Employed civilians as a share of all people 25 to 64 with a bachelor's degree or higher", "B23006_027 over _023"),
+  assumed_loan_monthly_payment_usd: d(USD_MO, `Monthly payment on the what-if loan. ${ED_LOAN}`, "Calculated by CalcWise; Federal Student Aid"),
+  assumed_loan_payments_pct_of_bachelors_median_earnings: d(PCT, `A year of what-if loan payments as a share of the median earnings of workers with a bachelor's degree. ${ED_LOAN}`, "Calculated from B20004_005; Federal Student Aid"),
+  assumed_loan_total_payments_in_years_of_bachelors_premium: d("years", `All payments on the what-if loan divided by the bachelor's premium (before tax). ${ED_LOAN}`, "Calculated from B20004_005 and _003; Federal Student Aid"),
+  median_household_income_usd: d(USD_YR, "Median household income", "B19013_001"),
+});
+
 /** Newest report first, the same order as the press page table. */
 export const DICTIONARIES: Dictionary[] = [
+  investmentDict,
+  educationDict,
   commuteDict,
   propertyTaxDict,
   selfEmploymentDict,

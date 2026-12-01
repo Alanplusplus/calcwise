@@ -1,6 +1,6 @@
 /**
  * Figures for the state pages (/states/[state]). Every value, national value, rank, and margin of error
- * is read from the eleven report data modules and formatted with the same helpers the report pages use;
+ * is read from the thirteen report data modules and formatted with the same helpers the report pages use;
  * no number is typed in here.
  *
  * Ranks compare the 50 states and DC (51 places). A metric that a report ranks by carries that report's
@@ -19,6 +19,8 @@ import * as sixFigure from "./six-figure-households-by-state";
 import * as propertyTax from "./property-tax-by-state";
 import * as selfEmployment from "./self-employment-by-state";
 import * as commute from "./commute-time-by-state";
+import * as investment from "./investment-income-by-state";
+import * as education from "./education-earnings-by-state";
 import { ACS_YEARS, PRESS_ROWS, reportH1, type ReportSlug } from "./press";
 import { PILOT_STATES, type PilotStateSlug } from "./pilot-states";
 
@@ -176,6 +178,8 @@ const S = sixFigure;
 const P = propertyTax;
 const E = selfEmployment;
 const W = commute;
+const N = investment;
+const U = education;
 
 /** First metric of each report is the one the press page shows as the report's key figure. */
 export const METRICS: Metric[] = [
@@ -431,6 +435,50 @@ export const METRICS: Metric[] = [
     fmt: "pct1",
     value: (r) => r.wfhShare.pct,
     moe: (r) => r.wfhShare.moe,
+  }),
+
+  // Investment income
+  defineMetric(N.STATE_RESULTS, N.US_RESULT, {
+    id: "invest-per-hh",
+    report: N.REPORT.slug,
+    label: "Interest, dividends, and net rental income per household",
+    phrase: "interest, dividend, and net rental income per household",
+    sub: "Per year, all households, counting households with none",
+    fmt: "usd",
+    value: (r) => r.invPerHh.value,
+    moe: (r) => r.invPerHh.moe,
+    reportRank: "highest-first",
+  }),
+  defineMetric(N.STATE_RESULTS, N.US_RESULT, {
+    id: "invest-share",
+    report: N.REPORT.slug,
+    label: "Households with interest, dividends, or net rental income",
+    phrase: "share of households with interest, dividend, or net rental income",
+    fmt: "pct1",
+    value: (r) => r.invShare.pct,
+    moe: (r) => r.invShare.moe,
+  }),
+
+  // Education and earnings
+  defineMetric(U.STATE_RESULTS, U.US_RESULT, {
+    id: "edu-premium",
+    report: U.REPORT.slug,
+    label: "Bachelor's degree premium over a high school diploma",
+    phrase: "bachelor's degree premium over a high school diploma in median earnings",
+    sub: "Per year, median earnings of workers 25 and over with a bachelor's degree minus those with a high school diploma",
+    fmt: "usd",
+    value: (r) => r.premium.value,
+    moe: (r) => r.premium.moe,
+    reportRank: "highest-first",
+  }),
+  defineMetric(U.STATE_RESULTS, U.US_RESULT, {
+    id: "edu-ba-share",
+    report: U.REPORT.slug,
+    label: "Adults 25 and over with a bachelor's degree or higher",
+    phrase: "share of adults 25 and over with a bachelor's degree or higher",
+    fmt: "pct1",
+    value: (r) => r.baPlus.pct,
+    moe: (r) => r.baPlus.moe,
   }),
 ];
 

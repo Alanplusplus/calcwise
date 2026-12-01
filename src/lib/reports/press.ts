@@ -1,5 +1,5 @@
 /**
- * Facts about the eleven state reports that the press page, the state pages, and the reports' own
+ * Facts about the thirteen state reports that the press page, the state pages, and the reports' own
  * "Cite or reuse" sections share. Dates, ACS years, rates, and paths are read from each report's REPORT
  * object; nothing numeric is typed in here.
  *
@@ -21,6 +21,8 @@ import * as sixFigure from "./six-figure-households-by-state";
 import * as propertyTax from "./property-tax-by-state";
 import * as selfEmployment from "./self-employment-by-state";
 import * as commute from "./commute-time-by-state";
+import * as investment from "./investment-income-by-state";
+import * as education from "./education-earnings-by-state";
 
 interface ReportMeta {
   slug: string;
@@ -44,6 +46,17 @@ interface Entry {
 
 /** Newest report first, the same order as the reports index. */
 const ENTRIES = [
+  {
+    report: investment.REPORT,
+    h1: "Investment Income by State: Who Earns Interest, Dividends, and Rent",
+    tables: "B19054, B19064, B19025, B19013",
+  },
+  {
+    report: education.REPORT,
+    h1: "Education and Earnings by State: What a Degree Pays and Who Has One",
+    tables: "B15003, B20004, B23006, B19013",
+    extraSource: `Federal Student Aid, Direct Loan interest rates for 2026-27 (${education.REPORT.loanRatePct.toFixed(2)}% undergraduate rate, used for a what-if loan)`,
+  },
   {
     report: commute.REPORT,
     h1: "Commute Time by State: How Long Workers Travel and Who Works From Home",
