@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="text-3xl font-bold text-ink-900">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-ink-500">Last updated: November 2026</p>
+      <p className="mt-2 text-sm text-ink-500">Last updated: December 2026</p>
 
       <div className="prose mt-8">
         <p>
@@ -25,9 +25,32 @@ export default function PrivacyPage() {
         <h3>Calculator Data</h3>
         <p>
           All calculations are performed entirely in your web browser using
-          JavaScript. <strong>We do not collect, store, transmit, or have access
-          to any numbers you enter into our calculators.</strong> Your financial
-          data never leaves your device.
+          JavaScript. <strong>We do not collect, store, or have access to the
+          numbers you enter into our calculators, except when you choose to use
+          the optional AI analysis described below.</strong> Without that click,
+          your financial data never leaves your device.
+        </p>
+
+        <h3>Optional AI Analysis (Beta)</h3>
+        <p>
+          Each calculator page has an optional AI analysis button. Nothing is
+          sent until you click it. When you do, your browser sends the
+          calculator's name, the labels and values of the inputs, and the
+          results shown on screen to our server, which passes them with a set of
+          dated reference figures to Google's Gemini API to write a short
+          summary. You can see exactly what will be sent by opening "See exactly
+          what would be sent" under the button.
+        </p>
+        <p>
+          We do not save these requests or the text that comes back, and there
+          are no accounts or profiles to attach them to. Our logs record only
+          technical details such as the calculator name, the size of the request,
+          and how long it took. To limit abuse and cost, our servers keep a
+          short-lived in-memory count of requests per IP address and may briefly
+          remember an answer for identical numbers; neither is written to a
+          database. Google processes the request under its Gemini API terms.
+          Please do not type names, account numbers, or other personally
+          identifying information into calculator fields.
         </p>
 
         <h3>Automatically Collected Information</h3>
@@ -89,6 +112,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Vercel:</strong> website hosting, content delivery, and cookieless Web Analytics</li>
           <li><strong>Google Tag Manager and Google Analytics 4:</strong> traffic measurement</li>
+          <li><strong>Google Gemini API:</strong> writes the optional AI analysis from the numbers you choose to send</li>
         </ul>
         <p>
           Each of these services has its own privacy policy governing the data

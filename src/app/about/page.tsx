@@ -39,8 +39,9 @@ export default function AboutPage() {
           We build free, accurate, and privacy-respecting financial tools that
           help people make confident decisions about mortgages, savings,
           investments, debt, and retirement. Every calculator on this site runs
-          entirely in your browser — we never collect, store, or transmit your
-          financial data.
+          entirely in your browser. The only time any numbers leave your device
+          is when you click the optional AI analysis under a calculator, and we
+          do not store them.
         </p>
 
         <h2>Why We Built This</h2>
@@ -69,8 +70,10 @@ export default function AboutPage() {
           </li>
           <li>
             <strong>Private by design:</strong> All calculations happen
-            client-side in your browser, so the numbers you enter never reach
-            us, and we don't require any personal information. We measure
+            client-side in your browser, and we don't require any personal
+            information. The one exception is the optional AI analysis: only
+            when you click it are your current inputs and results sent to an AI
+            model to write a short summary, and we don't store them. We measure
             traffic with Google Analytics and Vercel's cookieless Web
             Analytics, which record page views and traffic sources, never
             anything you type into a calculator.

@@ -33,7 +33,7 @@ const principles = [
   {
     icon: LockIcon,
     title: "Private by design",
-    body: "Every calculation runs in your browser. We never store or transmit what you type, so you can model real balances and salaries without handing them over.",
+    body: "Every calculation runs in your browser and we never store what you type. Numbers leave your device only if you click the optional AI analysis, so you can model real balances and salaries without handing them over.",
   },
   {
     icon: CheckCircleIcon,
@@ -60,7 +60,8 @@ export default function HomePage() {
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-600">
               Plan your mortgage, grow your savings, pay off debt, and map your retirement. Every rate and limit
-              is dated and traced to the agency that publishes it, and your numbers never leave your browser.
+              is dated and traced to the agency that publishes it, and your numbers stay in your browser unless you
+              ask for an AI read of your result.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a href="#calculators" className="btn-primary">

@@ -55,7 +55,7 @@ export function Footer() {
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed">
               Free, accurate financial calculators built on primary-source data. No signup, and
-              the numbers you enter never leave your browser.
+              the numbers you enter stay in your browser unless you ask for the optional AI analysis.
             </p>
           </div>
 

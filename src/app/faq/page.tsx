@@ -18,7 +18,11 @@ const faqs = [
   },
   {
     question: "Is my financial data stored or shared?",
-    answer: "No. All calculations run entirely in your web browser using JavaScript. We never collect, store, or transmit any numbers you enter. Your financial data never leaves your device.",
+    answer: "Calculations run entirely in your web browser using JavaScript, and we never store the numbers you enter. The one exception is the optional AI analysis: only when you click it are your current inputs and results sent to an AI model (Google's Gemini API) to write a short summary. We do not save or log them, and nothing is sent unless you click.",
+  },
+  {
+    question: "What does the AI analysis under each calculator do?",
+    answer: "It writes a short plain-English read of your result: a one- or two-sentence summary and three points. It reads the inputs and results on screen plus dated reference figures from the same sources the calculators use (IRS, Federal Reserve, Freddie Mac, BLS). It does not recalculate anything, so the calculator figures stay the source of truth, and like any AI it can make mistakes. It is free, optional, and not financial advice.",
   },
   {
     question: "Can I use these calculators for professional financial planning?",

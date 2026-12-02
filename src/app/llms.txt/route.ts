@@ -13,7 +13,7 @@ export function GET() {
 
   lines.push(`# ${site.name}`, "");
   lines.push(
-    `> ${oneLine(site.description)} Every calculator runs in the browser, shows its formula, and uses tax, wage, and rate figures checked against primary sources (IRS, BLS, Census, SSA, KFF). Nothing a visitor types is sent to a server.`,
+    `> ${oneLine(site.description)} Every calculator runs in the browser, shows its formula, and uses tax, wage, and rate figures checked against primary sources (IRS, BLS, Census, SSA, KFF). Nothing a visitor types is sent to a server unless they click the optional AI analysis under a calculator, which sends the current inputs and results to an AI model to write a short summary (not stored).`,
     "",
   );
   lines.push(

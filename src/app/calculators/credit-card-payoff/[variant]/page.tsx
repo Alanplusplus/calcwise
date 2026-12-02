@@ -10,6 +10,7 @@ import { CategoryIcon } from "@/components/Icons";
 import { VariantSections } from "@/components/VariantSections";
 import { VariantJsonLd } from "@/components/VariantJsonLd";
 import { VariantByline } from "@/components/VariantByline";
+import { AiAnalysis } from "@/components/AiAnalysis";
 
 interface Props {
   params: Promise<{ variant: string }>;
@@ -64,6 +65,8 @@ export default async function VariantPage({ params }: Props) {
       <div className="calc-widget rounded-xl border border-ink-200 border-t-[3px] border-t-brand-800 bg-white p-6 shadow-card sm:p-8">
         <CreditCardPayoffCalculator defaults={variant.defaults} />
       </div>
+
+      <AiAnalysis slug={calc.slug} name={calc.shortTitle} />
 
       <div className="mt-8">
         <h2 className="text-2xl font-semibold text-ink-900">Key Considerations</h2>

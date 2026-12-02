@@ -77,7 +77,7 @@ export default function MethodologyPage() {
       </nav>
 
       <h1 className="text-3xl font-bold text-ink-900">Calculator Methodology</h1>
-      <p className="mt-2 text-sm text-ink-500">Last updated: October 2026</p>
+      <p className="mt-2 text-sm text-ink-500">Last updated: December 2026</p>
 
       <div className="prose mt-8">
         <p>
@@ -85,7 +85,8 @@ export default function MethodologyPage() {
           into a result: which formulas run, which assumptions are built in,
           where reference data comes from, and where an estimate stops being
           reliable. All calculations run in your browser, so nothing you type
-          into a calculator is sent to our servers.
+          into a calculator is sent to our servers unless you click the optional
+          AI analysis, described near the end of this page.
         </p>
 
         <h2>How every calculator works</h2>
@@ -397,6 +398,42 @@ export default function MethodologyPage() {
           </li>
         </ul>
 
+        <h2>AI analysis (beta)</h2>
+        <p>
+          Under each calculator, an optional button writes a short plain-English
+          read of your result: a summary of one or two sentences and three
+          points. It is a layer on top of the calculators, not a replacement for
+          them. The calculator does all the math in your browser; the AI only
+          reads what you chose to send.
+        </p>
+        <ul>
+          <li>
+            <strong>What it reads:</strong> the calculator name, the labels and
+            values of your inputs, and the results shown on screen, plus dated
+            reference figures from the same data files the calculators use (for
+            example Freddie Mac rates, IRS brackets, and BLS wages). You can
+            preview the exact text before sending it.
+          </li>
+          <li>
+            <strong>What it is told:</strong> to use only numbers that appear in
+            your data or the reference figures, to label rules of thumb as rules
+            of thumb, not to estimate compound interest, amortization, or tax by
+            hand, and not to recommend specific products, lenders, or funds.
+          </li>
+          <li>
+            <strong>What it cannot do:</strong> it can still make mistakes or
+            miss context about your situation. If the AI text and the
+            calculator disagree, trust the calculator, and check anything that
+            matters with a licensed professional.
+          </li>
+          <li>
+            <strong>What happens to the data:</strong> it is sent only when you
+            click, is processed by Google's Gemini API, and is not stored by{" "}
+            {site.name}. See the <Link href="/privacy">privacy policy</Link> for
+            details.
+          </li>
+        </ul>
+
         <h2>Updates and corrections</h2>
         <p>
           Guides display a last-updated date, and calculator pages carry a
@@ -411,8 +448,9 @@ export default function MethodologyPage() {
 
         <h2>Privacy and disclaimer</h2>
         <p>
-          Calculations run entirely in your browser. We do not collect, store, or
-          transmit the numbers you enter; see our{" "}
+          Calculations run entirely in your browser. We do not store the numbers
+          you enter, and they leave your device only if you click the optional
+          AI analysis; see our{" "}
           <Link href="/privacy">privacy policy</Link> for the limited technical
           data we do process. Our tools are for educational purposes and are not
           financial, tax, or legal advice. The full disclaimer is in our{" "}

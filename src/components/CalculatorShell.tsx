@@ -4,6 +4,7 @@ import { getGuidesBySlug } from "@/lib/guides";
 import { isEmbeddable } from "@/lib/embeds";
 import { site } from "@/lib/site";
 import { CategoryIcon } from "./Icons";
+import { AiAnalysis } from "./AiAnalysis";
 import { BreadcrumbJsonLd } from "./BreadcrumbJsonLd";
 import { WebApplicationJsonLd } from "./WebApplicationJsonLd";
 import { ArticleJsonLd } from "./ArticleJsonLd";
@@ -127,6 +128,8 @@ export function CalculatorShell({ calculator, children, article, variants, after
       <div className="calc-widget rounded-xl border border-ink-200 border-t-[3px] border-t-brand-800 bg-white p-6 shadow-card sm:p-9">
         {children}
       </div>
+
+      <AiAnalysis slug={calculator.slug} name={calculator.shortTitle} />
 
       {isEmbeddable(calculator.slug) && (
         <p className="mt-4 text-sm text-ink-500">
