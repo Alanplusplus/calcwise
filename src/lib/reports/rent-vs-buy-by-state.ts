@@ -198,6 +198,8 @@ export interface StateInputs {
   rentMoe: number;
   ownerIncome: number;
   renterIncome: number;
+  /** 90% margin of error of renterIncome, dollars per year */
+  renterIncomeMoe: number;
 }
 
 function join(base: (typeof STATE_ROWS)[number], rent: RentRow): StateInputs {
@@ -213,6 +215,7 @@ function join(base: (typeof STATE_ROWS)[number], rent: RentRow): StateInputs {
     rentMoe: rent.rentMoe,
     ownerIncome: rent.ownerIncome,
     renterIncome: rent.renterIncome,
+    renterIncomeMoe: rent.renterIncomeMoe,
   };
 }
 

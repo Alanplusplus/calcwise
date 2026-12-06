@@ -1,5 +1,5 @@
 /**
- * Data dictionary for the thirteen CSV downloads.
+ * Data dictionary for the fifteen CSV downloads.
  *
  * The rows are generated from each report's CSV_HEADER, so the dictionary always lists exactly the
  * columns the file has, in the file's order. TypeScript refuses to compile when a column has no entry
@@ -23,6 +23,8 @@ import * as selfEmployment from "./self-employment-by-state";
 import * as commute from "./commute-time-by-state";
 import * as investment from "./investment-income-by-state";
 import * as education from "./education-earnings-by-state";
+import * as homeownership from "./homeownership-rate-by-state";
+import * as rentByBedroom from "./rent-by-bedroom-by-state";
 import { csvFilename } from "./csv";
 import type { ReportSlug } from "./press";
 
@@ -527,8 +529,95 @@ const educationDict = build(ED.slug, ED, education.CSV_HEADER, "1 = the largest 
   median_household_income_usd: d(USD_YR, "Median household income", "B19013_001"),
 });
 
+// ---- Homeownership ------------------------------------------------------------------------------------------------------
+
+const HW = homeownership.REPORT;
+const HW_RATE = (group: string, cells: string) =>
+  `Owner-occupied homes headed by a householder ${group} as a share of all occupied homes headed by someone in that age group (owners plus renters)`;
+const HW_HH = (group: string) => `Occupied housing units (owners plus renters) headed by a householder ${group}`;
+
+const homeownershipDict = build(HW.slug, HW, homeownership.CSV_HEADER, "1 = the highest share of households that own their home", {
+  households: d("households", "Occupied housing units, which is the number of households", "B25003_001"),
+  owner_occupied_households: d("households", "Owner-occupied housing units, with or without a mortgage", "B25003_002"),
+  renter_occupied_households: d("households", "Renter-occupied housing units, with or without cash rent", "B25003_003"),
+  homeownership_rate_pct: d(PCT, "Owner-occupied housing units as a share of all occupied housing units", "B25003_002 over _001"),
+  homeownership_rate_householders_under_35_pct: d(PCT, HW_RATE("under 35 (15 to 24 and 25 to 34)", ""), "B25007_003, _004 over _003, _004, _013, _014"),
+  homeownership_rate_householders_35_to_44_pct: d(PCT, HW_RATE("35 to 44", ""), "B25007_005 over _005 and _015"),
+  homeownership_rate_householders_45_to_54_pct: d(PCT, HW_RATE("45 to 54", ""), "B25007_006 over _006 and _016"),
+  homeownership_rate_householders_55_to_64_pct: d(PCT, HW_RATE("55 to 64 (55 to 59 and 60 to 64)", ""), "B25007_007, _008 over _007, _008, _017, _018"),
+  homeownership_rate_householders_65_plus_pct: d(PCT, HW_RATE("65 and over (65 to 74, 75 to 84, 85 and over)", ""), "B25007_009 to _011 over _009 to _011 and _019 to _021"),
+  households_headed_under_35: d("households", HW_HH("under 35"), "B25007_003, _004, _013, _014"),
+  households_headed_35_to_44: d("households", HW_HH("35 to 44"), "B25007_005 and _015"),
+  households_headed_45_to_54: d("households", HW_HH("45 to 54"), "B25007_006 and _016"),
+  households_headed_55_to_64: d("households", HW_HH("55 to 64"), "B25007_007, _008, _017, _018"),
+  households_headed_65_plus: d("households", HW_HH("65 and over"), "B25007_009 to _011 and _019 to _021"),
+  homeownership_rate_gap_65_plus_minus_under_35_pts: d(PTS, "Homeownership rate of householders 65 and over minus the rate of householders under 35, in percentage points", "Calculated from B25007"),
+  owner_households_headed_65_plus_pct_of_owners: d(PCT, "Owner-occupied homes headed by a householder 65 and over as a share of all owner-occupied homes", "B25007_009 to _011 over B25003_002"),
+  median_home_value_usd: d(USD, "Median value of owner-occupied housing units", "B25077_001"),
+  median_household_income_usd: d(USD_YR, "Median household income", "B19013_001"),
+  down_payment_at_3_5_percent_of_median_home_usd: d(
+    USD,
+    `What-if, the same share in every row: ${HW.downPaymentLowPct}% of the median home value, the smallest down payment on an FHA-insured loan for a borrower with a credit score of 580 or higher`,
+    "Calculated from B25077_001; FDIC 203(b) summary",
+  ),
+  down_payment_at_20_percent_of_median_home_usd: d(
+    USD,
+    `What-if, the same share in every row: ${HW.downPaymentHighPct}% of the median home value, the usual down payment that avoids private mortgage insurance on a conventional loan`,
+    "Calculated from B25077_001",
+  ),
+  down_payment_at_20_percent_in_years_of_median_household_income: d(
+    "years",
+    `The ${HW.downPaymentHighPct}% down payment on the median home divided by median household income, in years of that income before tax. A what-if that mixes two medians`,
+    "Calculated from B25077_001, B19013_001",
+  ),
+});
+
+// ---- Rent by bedroom count ----------------------------------------------------------------------------------------------
+
+const RN = rentByBedroom.REPORT;
+const RN_GROSS = "contract rent plus the tenant-paid cost of electricity, gas, water, sewer, and fuel";
+const RN_NEED = (size: string) =>
+  `Annual income at which twelve months of the median ${size} gross rent equals ${RN.rentSharePct}% of income (the 30% line of the housing cost burden report)`;
+const RN_HOURLY = (size: string) =>
+  `The income needed for the median ${size} rent expressed as an hourly wage, divided by ${RN.hoursPerYear.toLocaleString("en-US")} paid hours (40 hours for 52 weeks, the hourly-to-salary calculator default)`;
+const RN_MIX = (size: string) => `Renter-occupied housing units with ${size} as a share of all renter-occupied units, including the few that pay no cash rent`;
+
+const rentByBedroomDict = build(RN.slug, RN, rentByBedroom.CSV_HEADER, "1 = the highest median gross rent for 2 bedrooms", {
+  median_gross_rent_all_usd: d(USD_MO, `Median gross rent of all renter-occupied units that pay cash rent, any size: ${RN_GROSS}. Equals the median in the rent-vs-buy report`, "B25031_001 (equals B25064_001)"),
+  median_gross_rent_studio_usd: d(USD_MO, `Median gross rent of studios (the Census Bureau's "no bedroom" row): ${RN_GROSS}`, "B25031_002"),
+  median_gross_rent_1_bedroom_usd: d(USD_MO, "Median gross rent of 1-bedroom units", "B25031_003"),
+  median_gross_rent_2_bedroom_usd: d(USD_MO, "Median gross rent of 2-bedroom units. The report ranks places by this figure", "B25031_004"),
+  median_gross_rent_3_bedroom_usd: d(USD_MO, "Median gross rent of 3-bedroom units", "B25031_005"),
+  median_gross_rent_4_bedroom_usd: d(USD_MO, "Median gross rent of 4-bedroom units. In DC the Census Bureau publishes it as $3,500+: the file shows 3500 and leaves the margin blank", "B25031_006"),
+  median_gross_rent_5_plus_bedroom_usd: d(USD_MO, "Median gross rent of units with 5 or more bedrooms. Margins are wide in most small states", "B25031_007"),
+  rent_step_1_to_2_bedroom_usd: d(USD_MO, "Median rent for 2 bedrooms minus median rent for 1 bedroom: what the second bedroom adds, comparing two medians, not the same building", "B25031_004 minus _003"),
+  rent_step_2_to_3_bedroom_usd: d(USD_MO, "Median rent for 3 bedrooms minus median rent for 2 bedrooms", "B25031_005 minus _004"),
+  studio_rent_minus_1_bedroom_rent_usd: d(USD_MO, "Median studio rent minus median 1-bedroom rent: above zero where the median studio costs more", "B25031_002 minus _003"),
+  roommate_split_saving_per_person_usd: d(
+    USD_MO,
+    "Median 1-bedroom rent minus half the median 2-bedroom rent: a what-if for two people who split a 2-bedroom equally, compared with one person renting a 1-bedroom alone",
+    "Calculated from B25031_003, _004",
+  ),
+  income_needed_for_1_bedroom_at_30_percent_usd: d(USD_YR, RN_NEED("1-bedroom"), "Calculated from B25031_003"),
+  income_needed_for_2_bedroom_at_30_percent_usd: d(USD_YR, RN_NEED("2-bedroom"), "Calculated from B25031_004"),
+  income_needed_for_3_bedroom_at_30_percent_usd: d(USD_YR, RN_NEED("3-bedroom"), "Calculated from B25031_005"),
+  hourly_wage_needed_for_1_bedroom_usd: d("US dollars per hour", RN_HOURLY("1-bedroom"), "Calculated from B25031_003"),
+  hourly_wage_needed_for_2_bedroom_usd: d("US dollars per hour", RN_HOURLY("2-bedroom"), "Calculated from B25031_004"),
+  median_renter_household_income_usd: d(USD_YR, "Median household income of renter-occupied households", "B25119_003"),
+  income_needed_for_1_bedroom_over_median_renter_income_ratio: d("ratio", "Income needed for the median 1-bedroom rent divided by the median renter household income. Above 1 means the median renter household earns less than the income needed", "Calculated from B25031_003, B25119_003"),
+  income_needed_for_2_bedroom_over_median_renter_income_ratio: d("ratio", "Income needed for the median 2-bedroom rent divided by the median renter household income", "Calculated from B25031_004, B25119_003"),
+  renter_occupied_units: d("housing units", "Renter-occupied housing units, with or without cash rent", "B25042_009"),
+  renter_units_studio_pct: d(PCT, RN_MIX("no bedroom (studios)"), "B25042_010 over _009"),
+  renter_units_1_bedroom_pct: d(PCT, RN_MIX("1 bedroom"), "B25042_011 over _009"),
+  renter_units_2_bedrooms_pct: d(PCT, RN_MIX("2 bedrooms"), "B25042_012 over _009"),
+  renter_units_3_bedrooms_pct: d(PCT, RN_MIX("3 bedrooms"), "B25042_013 over _009"),
+  renter_units_4_plus_bedrooms_pct: d(PCT, RN_MIX("4 or more bedrooms"), "B25042_014, _015 over _009"),
+});
+
 /** Newest report first, the same order as the press page table. */
 export const DICTIONARIES: Dictionary[] = [
+  rentByBedroomDict,
+  homeownershipDict,
   investmentDict,
   educationDict,
   commuteDict,

@@ -1,6 +1,6 @@
 /**
  * Figures for the state pages (/states/[state]). Every value, national value, rank, and margin of error
- * is read from the thirteen report data modules and formatted with the same helpers the report pages use;
+ * is read from the fifteen report data modules and formatted with the same helpers the report pages use;
  * no number is typed in here.
  *
  * Ranks compare the 50 states and DC (51 places). A metric that a report ranks by carries that report's
@@ -21,6 +21,8 @@ import * as selfEmployment from "./self-employment-by-state";
 import * as commute from "./commute-time-by-state";
 import * as investment from "./investment-income-by-state";
 import * as education from "./education-earnings-by-state";
+import * as homeownership from "./homeownership-rate-by-state";
+import * as rentByBedroom from "./rent-by-bedroom-by-state";
 import { ACS_YEARS, PRESS_ROWS, reportH1, type ReportSlug } from "./press";
 import { PILOT_STATES, type PilotStateSlug } from "./pilot-states";
 
@@ -180,6 +182,8 @@ const E = selfEmployment;
 const W = commute;
 const N = investment;
 const U = education;
+const H = homeownership;
+const D = rentByBedroom;
 
 /** First metric of each report is the one the press page shows as the report's key figure. */
 export const METRICS: Metric[] = [
@@ -479,6 +483,62 @@ export const METRICS: Metric[] = [
     fmt: "pct1",
     value: (r) => r.baPlus.pct,
     moe: (r) => r.baPlus.moe,
+  }),
+
+  // Homeownership
+  defineMetric(H.STATE_RESULTS, H.US_RESULT, {
+    id: "own-rate",
+    report: H.REPORT.slug,
+    label: "Homeownership rate",
+    phrase: "homeownership rate",
+    sub: "Owner-occupied homes as a share of all occupied homes",
+    fmt: "pct1",
+    value: (r) => r.rate.pct,
+    moe: (r) => r.rate.moe,
+    reportRank: "highest-first",
+  }),
+  defineMetric(H.STATE_RESULTS, H.US_RESULT, {
+    id: "own-under35",
+    report: H.REPORT.slug,
+    label: "Homeownership rate of householders under 35",
+    phrase: "homeownership rate of householders under 35",
+    sub: "Owner-occupied homes as a share of all homes headed by someone under 35",
+    fmt: "pct1",
+    value: (r) => r.ages[0].rate.pct,
+    moe: (r) => r.ages[0].rate.moe,
+  }),
+
+  // Rent by bedroom count
+  defineMetric(D.STATE_RESULTS, D.US_RESULT, {
+    id: "bed-2br",
+    report: D.REPORT.slug,
+    label: "Median gross rent for 2 bedrooms",
+    phrase: "median gross rent for a 2-bedroom rental",
+    sub: "Per month, rent plus tenant-paid utilities, renter-occupied homes that pay cash rent",
+    fmt: "usd",
+    value: (r) => r.rents[D.TWO].value,
+    moe: (r) => D.marginOf(r.rents[D.TWO]),
+    reportRank: "highest-first",
+  }),
+  defineMetric(D.STATE_RESULTS, D.US_RESULT, {
+    id: "bed-1br",
+    report: D.REPORT.slug,
+    label: "Median gross rent for 1 bedroom",
+    phrase: "median gross rent for a 1-bedroom rental",
+    sub: "Per month, rent plus tenant-paid utilities",
+    fmt: "usd",
+    value: (r) => r.rents[D.ONE].value,
+    moe: (r) => D.marginOf(r.rents[D.ONE]),
+  }),
+  defineMetric(D.STATE_RESULTS, D.US_RESULT, {
+    id: "bed-need2",
+    report: D.REPORT.slug,
+    label: "Income needed for a 2-bedroom at the 30% line",
+    phrase: "income needed to keep the median 2-bedroom rent at 30% of income",
+    sub: "Per year, twelve months of the median 2-bedroom rent divided by 0.30",
+    fmt: "usd",
+    value: (r) => r.need[D.TWO].value,
+    moe: (r) => r.need[D.TWO].moe,
   }),
 ];
 

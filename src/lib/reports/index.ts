@@ -11,6 +11,8 @@ import { REPORT as SELF_EMPLOYED, US_RESULT as SELF_EMPLOYED_US, STATE_RESULTS a
 import { REPORT as COMMUTE, US_RESULT as COMMUTE_US, STATE_RESULTS as COMMUTE_STATES } from "./commute-time-by-state";
 import { REPORT as INVESTMENT, US_RESULT as INVESTMENT_US, STATE_RESULTS as INVESTMENT_STATES } from "./investment-income-by-state";
 import { REPORT as EDUCATION, US_RESULT as EDUCATION_US, STATE_RESULTS as EDUCATION_STATES } from "./education-earnings-by-state";
+import { REPORT as HOMEOWNERSHIP, US_RESULT as HOMEOWNERSHIP_US, STATE_RESULTS as HOMEOWNERSHIP_STATES } from "./homeownership-rate-by-state";
+import { REPORT as BEDROOM, US_RESULT as BEDROOM_US, STATE_RESULTS as BEDROOM_STATES } from "./rent-by-bedroom-by-state";
 
 export interface ReportListing {
   slug: string;
@@ -23,6 +25,24 @@ export interface ReportListing {
 }
 
 export const reports: ReportListing[] = [
+  {
+    slug: BEDROOM.slug,
+    path: BEDROOM.path,
+    title: "Rent by Bedroom Count by State: What Studios Through 3 Bedrooms Cost",
+    description: `Median gross rent for a studio and for 1, 2, and 3 bedrooms in all 50 states and DC, with the 2-bedroom median from $${BEDROOM_STATES[BEDROOM_STATES.length - 1].rents[2].value.toLocaleString("en-US")} to $${BEDROOM_STATES[0].rents[2].value.toLocaleString("en-US")} ($${BEDROOM_US.rents[2].value.toLocaleString("en-US")} nationally), the income and hourly wage needed at the 30% line, and what splitting a 2-bedroom saves.`,
+    datePublished: BEDROOM.datePublished,
+    dateModified: BEDROOM.dateModified,
+    dataSource: `Census ACS ${BEDROOM.acsYear} 1-year (B25031, B25042, B25119, B25064)`,
+  },
+  {
+    slug: HOMEOWNERSHIP.slug,
+    path: HOMEOWNERSHIP.path,
+    title: "Homeownership Rate by State: Who Owns a Home at Each Age",
+    description: `Share of households that own their home (${HOMEOWNERSHIP_US.rate.pct.toFixed(1)}% nationally) in all 50 states and DC, from ${HOMEOWNERSHIP_STATES[HOMEOWNERSHIP_STATES.length - 1].rate.pct.toFixed(1)}% to ${HOMEOWNERSHIP_STATES[0].rate.pct.toFixed(1)}%, the rate by age of householder (${HOMEOWNERSHIP_US.ages[0].rate.pct.toFixed(1)}% under 35, ${HOMEOWNERSHIP_US.ages[4].rate.pct.toFixed(1)}% at 65 and over), and the down payment on the median home.`,
+    datePublished: HOMEOWNERSHIP.datePublished,
+    dateModified: HOMEOWNERSHIP.dateModified,
+    dataSource: `Census ACS ${HOMEOWNERSHIP.acsYear} 1-year (B25003, B25007, B25077, B19013)`,
+  },
   {
     slug: INVESTMENT.slug,
     path: INVESTMENT.path,

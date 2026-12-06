@@ -1,5 +1,5 @@
 /**
- * Facts about the thirteen state reports that the press page, the state pages, and the reports' own
+ * Facts about the fifteen state reports that the press page, the state pages, and the reports' own
  * "Cite or reuse" sections share. Dates, ACS years, rates, and paths are read from each report's REPORT
  * object; nothing numeric is typed in here.
  *
@@ -23,6 +23,8 @@ import * as selfEmployment from "./self-employment-by-state";
 import * as commute from "./commute-time-by-state";
 import * as investment from "./investment-income-by-state";
 import * as education from "./education-earnings-by-state";
+import * as homeownership from "./homeownership-rate-by-state";
+import * as rentByBedroom from "./rent-by-bedroom-by-state";
 
 interface ReportMeta {
   slug: string;
@@ -46,6 +48,17 @@ interface Entry {
 
 /** Newest report first, the same order as the reports index. */
 const ENTRIES = [
+  {
+    report: rentByBedroom.REPORT,
+    h1: "Rent by Bedroom Count by State: What Studios Through 3 Bedrooms Cost",
+    tables: "B25031, B25042, B25119, B25064",
+  },
+  {
+    report: homeownership.REPORT,
+    h1: "Homeownership Rate by State: Who Owns a Home at Each Age",
+    tables: "B25003, B25007, B25077, B19013",
+    extraSource: `FDIC, 203(b) Mortgage Insurance Program summary (FHA ${homeownership.REPORT.downPaymentLowPct}% minimum down payment, used for a what-if)`,
+  },
   {
     report: investment.REPORT,
     h1: "Investment Income by State: Who Earns Interest, Dividends, and Rent",
