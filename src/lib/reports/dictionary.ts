@@ -1,5 +1,5 @@
 /**
- * Data dictionary for the fifteen CSV downloads.
+ * Data dictionary for the seventeen CSV downloads.
  *
  * The rows are generated from each report's CSV_HEADER, so the dictionary always lists exactly the
  * columns the file has, in the file's order. TypeScript refuses to compile when a column has no entry
@@ -25,6 +25,8 @@ import * as investment from "./investment-income-by-state";
 import * as education from "./education-earnings-by-state";
 import * as homeownership from "./homeownership-rate-by-state";
 import * as rentByBedroom from "./rent-by-bedroom-by-state";
+import * as incomeByAge from "./income-by-age-by-state";
+import * as millionHomes from "./million-dollar-homes-by-state";
 import { csvFilename } from "./csv";
 import type { ReportSlug } from "./press";
 
@@ -614,8 +616,86 @@ const rentByBedroomDict = build(RN.slug, RN, rentByBedroom.CSV_HEADER, "1 = the 
   renter_units_4_plus_bedrooms_pct: d(PCT, RN_MIX("4 or more bedrooms"), "B25042_014, _015 over _009"),
 });
 
+// ---- Household income by age ----------------------------------------------------------------------------------------------
+
+const IA = incomeByAge.REPORT;
+const IA_PAY = `Calculated from B19049, B25077, B25103; Freddie Mac PMMS (affordability report's rate, week of ${incomeByAge.AFFORDABILITY_PINNED.rateDate})`;
+const IA_MED = (age: string) => `Median household income of households whose householder is ${age}`;
+const IA_HH = (age: string) => `Households whose householder is ${age}`;
+const IA_SHARE = (age: string) => `Households headed by someone ${age}, as a share of all households`;
+const IA_LOW = (age: string) => `Households headed by someone ${age} with income under $50,000, as a share of that age group's households`;
+const IA_HIGH = (age: string) => `Households headed by someone ${age} with income of $100,000 or more, as a share of that age group's households`;
+
+const incomeByAgeDict = build(IA.slug, IA, incomeByAge.CSV_HEADER, "1 = the highest median household income for householders 25 to 44", {
+  households: d("households", "Households, all ages", "B19037_001"),
+  median_household_income_all_ages_usd: d(USD_YR, "Median household income, all ages", "B19013_001"),
+  median_household_income_under_25_usd: d(USD_YR, IA_MED("under 25 years old"), "B19049_002"),
+  median_household_income_25_to_44_usd: d(USD_YR, `${IA_MED("25 to 44 years old")}. The report ranks places by this figure`, "B19049_003"),
+  median_household_income_45_to_64_usd: d(USD_YR, IA_MED("45 to 64 years old"), "B19049_004"),
+  median_household_income_65_plus_usd: d(USD_YR, `${IA_MED("65 years or older")}. Equals the figure in the retirement income report`, "B19049_005"),
+  households_headed_under_25: d("households", IA_HH("under 25 years old"), "B19037_002"),
+  households_headed_25_to_44: d("households", IA_HH("25 to 44 years old"), "B19037_019"),
+  households_headed_45_to_64: d("households", IA_HH("45 to 64 years old"), "B19037_036"),
+  households_headed_65_plus: d("households", IA_HH("65 years or older"), "B19037_053"),
+  households_headed_under_25_pct_of_all_households: d(PCT, IA_SHARE("under 25 years old"), "B19037"),
+  households_headed_25_to_44_pct_of_all_households: d(PCT, IA_SHARE("25 to 44 years old"), "B19037"),
+  households_headed_45_to_64_pct_of_all_households: d(PCT, IA_SHARE("45 to 64 years old"), "B19037"),
+  households_headed_65_plus_pct_of_all_households: d(PCT, IA_SHARE("65 years or older"), "B19037"),
+  households_headed_under_25_income_under_50k_pct: d(PCT, IA_LOW("under 25 years old"), "B19037_003 to _011"),
+  households_headed_25_to_44_income_under_50k_pct: d(PCT, IA_LOW("25 to 44 years old"), "B19037_020 to _028"),
+  households_headed_45_to_64_income_under_50k_pct: d(PCT, IA_LOW("45 to 64 years old"), "B19037_037 to _045"),
+  households_headed_65_plus_income_under_50k_pct: d(PCT, IA_LOW("65 years or older"), "B19037_054 to _062"),
+  households_headed_under_25_income_100k_plus_pct: d(PCT, IA_HIGH("under 25 years old"), "B19037_015 to _018"),
+  households_headed_25_to_44_income_100k_plus_pct: d(PCT, IA_HIGH("25 to 44 years old"), "B19037_032 to _035"),
+  households_headed_45_to_64_income_100k_plus_pct: d(PCT, IA_HIGH("45 to 64 years old"), "B19037_049 to _052"),
+  households_headed_65_plus_income_100k_plus_pct: d(PCT, IA_HIGH("65 years or older"), "B19037_066 to _069"),
+  median_income_45_to_64_over_25_to_44_ratio: d("ratio", "Median household income of householders 45 to 64 divided by that of householders 25 to 44 (above 1: income keeps rising after 44)", "Calculated from B19049_004, _003"),
+  median_income_65_plus_over_45_to_64_ratio: d("ratio", "Median household income of householders 65 and over divided by that of householders 45 to 64", "Calculated from B19049_005, _004"),
+  median_income_25_to_44_over_under_25_ratio: d("ratio", "Median household income of householders 25 to 44 divided by that of householders under 25", "Calculated from B19049_003, _002"),
+  savings_at_20_percent_of_25_to_44_median_income_monthly_usd: d(USD_MO, `What saving ${IA.savingsPct}% of the 25-to-44 median household income comes to a month (the median divided by 12, times ${IA.savingsPct}%)`, "Calculated from B19049_003"),
+  median_home_payment_monthly_usd: d(USD_MO, `Principal, interest, and property tax on the median home (${incomeByAge.AFFORDABILITY_PINNED.downPaymentPct}% down, ${incomeByAge.AFFORDABILITY_PINNED.rate.toFixed(2)}%, the affordability report's terms), the same figure as in that report`, IA_PAY),
+  median_home_payment_pct_of_25_to_44_median_income: d(PCT, "That payment as a percent of the monthly 25-to-44 median household income", IA_PAY),
+});
+
+// ---- Million-dollar homes ---------------------------------------------------------------------------------------------------
+
+const MH = millionHomes.REPORT;
+const MH_PAY = `Calculated from B25075, B25103, B25077; Freddie Mac PMMS (affordability report's rate, week of ${millionHomes.AFFORDABILITY_PINNED.rateDate})`;
+const MH_BAND = (band: string) => `Owner-occupied homes ${band}, as a share of all owner-occupied homes`;
+
+const millionHomesDict = build(MH.slug, MH, millionHomes.CSV_HEADER, "1 = the highest share of owner-occupied homes worth $1 million or more", {
+  owner_occupied_homes: d("owner-occupied housing units", "Owner-occupied housing units", "B25075_001"),
+  homes_worth_1m_plus: d("owner-occupied housing units", "Owner-occupied homes worth $1,000,000 or more (the sum of the brackets from $1,000,000 up)", "B25075_030 to _035"),
+  homes_worth_2m_plus: d("owner-occupied housing units", "Owner-occupied homes worth $2,000,000 or more", "B25075_033 to _035"),
+  homes_worth_500k_plus_pct: d(PCT, MH_BAND("worth $500,000 or more"), "B25075_022 to _035"),
+  homes_worth_1m_plus_pct: d(PCT, `${MH_BAND("worth $1,000,000 or more")}. The report ranks places by this figure`, "B25075_030 to _035"),
+  share_of_us_homes_worth_1m_plus_pct: d(PCT, "Owner-occupied homes worth $1,000,000 or more in this place, as a share of all such homes in the United States", "B25075_030 to _035"),
+  homes_worth_under_200k_pct: d(PCT, MH_BAND("worth less than $200,000"), "B25075_002 to _015"),
+  homes_worth_200k_to_399k_pct: d(PCT, MH_BAND("worth $200,000 to $399,999"), "B25075_016 to _019"),
+  homes_worth_400k_to_599k_pct: d(PCT, MH_BAND("worth $400,000 to $599,999"), "B25075_020 to _023"),
+  homes_worth_600k_to_999k_pct: d(PCT, MH_BAND("worth $600,000 to $999,999"), "B25075_024 to _029"),
+  homes_worth_1m_to_1_99m_pct: d(PCT, MH_BAND("worth $1,000,000 to $1,999,999"), "B25075_030 to _032"),
+  homes_worth_2m_plus_pct: d(PCT, MH_BAND("worth $2,000,000 or more"), "B25075_033 to _035"),
+  median_home_value_usd: d(USD, "Median value of owner-occupied housing units", "B25077_001"),
+  median_household_income_usd: d(USD_YR, "Median household income", "B19013_001"),
+  one_million_over_median_home_value_ratio: d("ratio", "$1,000,000 divided by the median home value: how many median homes a $1 million home is worth", "Calculated from B25077_001"),
+  effective_property_tax_rate_pct: d(PCT, "Median property tax paid divided by median home value: the effective rate, as in the property tax report", "Calculated from B25103_001, B25077_001"),
+  mortgage_rate_pct: d(
+    PCT,
+    `Freddie Mac PMMS 30-year fixed-rate average for the week of ${millionHomes.AFFORDABILITY_PINNED.rateDate}, the affordability report's rate, fixed for the whole report: the same value in every row`,
+    "Freddie Mac PMMS",
+  ),
+  monthly_principal_interest_on_1m_home_usd: d(USD_MO, `Principal and interest on a $1,000,000 home, ${millionHomes.AFFORDABILITY_PINNED.downPaymentPct}% down, ${millionHomes.AFFORDABILITY_PINNED.termYears}-year fixed at the report rate: the same in every row`, MH_PAY),
+  monthly_property_tax_on_1m_home_usd: d(USD_MO, "Property tax on a $1,000,000 home at this place's effective rate, divided by 12", MH_PAY),
+  monthly_payment_on_1m_home_usd: d(USD_MO, "Principal, interest, and property tax on a $1,000,000 home (homeowners insurance is not included)", MH_PAY),
+  income_needed_for_1m_home_at_28pct_usd: d(USD_YR, `Annual income at which that payment equals the affordability report's ${millionHomes.AFFORDABILITY_PINNED.guidelinePct}% guideline`, MH_PAY),
+  income_needed_for_1m_home_over_median_income_ratio: d("ratio", "That income divided by the median household income", `${MH_PAY}; B19013`),
+});
+
 /** Newest report first, the same order as the press page table. */
 export const DICTIONARIES: Dictionary[] = [
+  millionHomesDict,
+  incomeByAgeDict,
   rentByBedroomDict,
   homeownershipDict,
   investmentDict,

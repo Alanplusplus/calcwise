@@ -336,6 +336,17 @@ export const guides: Guide[] = [
     relatedCalculators: ["paycheck", "salary-to-hourly", "car-affordability"],
     relatedGuides: ["how-much-car-can-i-afford", "salary-vs-hourly-pay", "is-100k-a-good-salary"],
   },
+  {
+    slug: "average-income-by-age",
+    title: "Average Income by Age: What Households Earn and Where Yours Stands",
+    description:
+      "Average income by age: the median U.S. household earns $96,184 at 25 to 44 and $103,430 at 45 to 64. See where $100,000 ranks by age and state.",
+    published: true,
+    datePublished: "2026-12-09",
+    lastUpdated: "2026-12-09",
+    relatedCalculators: ["budget-50-30-20", "savings-goal", "net-worth"],
+    relatedGuides: ["net-worth-by-age", "is-100k-a-good-salary", "50-30-20-budget-rule"],
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {

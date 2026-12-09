@@ -13,6 +13,8 @@ import { REPORT as INVESTMENT, US_RESULT as INVESTMENT_US, STATE_RESULTS as INVE
 import { REPORT as EDUCATION, US_RESULT as EDUCATION_US, STATE_RESULTS as EDUCATION_STATES } from "./education-earnings-by-state";
 import { REPORT as HOMEOWNERSHIP, US_RESULT as HOMEOWNERSHIP_US, STATE_RESULTS as HOMEOWNERSHIP_STATES } from "./homeownership-rate-by-state";
 import { REPORT as BEDROOM, US_RESULT as BEDROOM_US, STATE_RESULTS as BEDROOM_STATES } from "./rent-by-bedroom-by-state";
+import { REPORT as INCOME_AGE, US_RESULT as INCOME_AGE_US, STATE_RESULTS as INCOME_AGE_STATES, AGE as INCOME_AGE_IDX } from "./income-by-age-by-state";
+import { REPORT as MILLION, US_RESULT as MILLION_US, STATE_RESULTS as MILLION_STATES } from "./million-dollar-homes-by-state";
 
 export interface ReportListing {
   slug: string;
@@ -25,6 +27,24 @@ export interface ReportListing {
 }
 
 export const reports: ReportListing[] = [
+  {
+    slug: MILLION.slug,
+    path: MILLION.path,
+    title: "Million-Dollar Homes by State: How Many Homes Are Worth $1 Million or More",
+    description: `Share of owner-occupied homes worth $1 million or more (${MILLION_US.over1mShare.pct.toFixed(1)}% nationally) in all 50 states and DC, from ${MILLION_STATES[MILLION_STATES.length - 1].over1mShare.pct.toFixed(1)}% to ${MILLION_STATES[0].over1mShare.pct.toFixed(1)}%, how many such homes each state has (${(MILLION_US.over1m / 1e6).toFixed(1)} million in all), and the income needed to carry a $1 million home at each state's property tax rate.`,
+    datePublished: MILLION.datePublished,
+    dateModified: MILLION.dateModified,
+    dataSource: `Census ACS ${MILLION.acsYear} 1-year (B25075, B25077, B25103, B19013) and Freddie Mac PMMS`,
+  },
+  {
+    slug: INCOME_AGE.slug,
+    path: INCOME_AGE.path,
+    title: "Household Income by Age by State: What Each Age Group Earns",
+    description: `Median household income of householders under 25, 25 to 44, 45 to 64, and 65 and over in all 50 states and DC, with the 25-to-44 median from $${INCOME_AGE_STATES[INCOME_AGE_STATES.length - 1].ages[INCOME_AGE_IDX.from25to44].median.value.toLocaleString("en-US")} to $${INCOME_AGE_STATES[0].ages[INCOME_AGE_IDX.from25to44].median.value.toLocaleString("en-US")} ($${INCOME_AGE_US.ages[INCOME_AGE_IDX.from25to44].median.value.toLocaleString("en-US")} nationally), how far income falls after 65, and what the payment on the median home takes of it.`,
+    datePublished: INCOME_AGE.datePublished,
+    dateModified: INCOME_AGE.dateModified,
+    dataSource: `Census ACS ${INCOME_AGE.acsYear} 1-year (B19049, B19037, B19013, B25077, B25103) and Freddie Mac PMMS`,
+  },
   {
     slug: BEDROOM.slug,
     path: BEDROOM.path,

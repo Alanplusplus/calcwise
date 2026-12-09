@@ -1,5 +1,5 @@
 /**
- * Facts about the fifteen state reports that the press page, the state pages, and the reports' own
+ * Facts about the seventeen state reports that the press page, the state pages, and the reports' own
  * "Cite or reuse" sections share. Dates, ACS years, rates, and paths are read from each report's REPORT
  * object; nothing numeric is typed in here.
  *
@@ -25,6 +25,8 @@ import * as investment from "./investment-income-by-state";
 import * as education from "./education-earnings-by-state";
 import * as homeownership from "./homeownership-rate-by-state";
 import * as rentByBedroom from "./rent-by-bedroom-by-state";
+import * as incomeByAge from "./income-by-age-by-state";
+import * as millionHomes from "./million-dollar-homes-by-state";
 
 interface ReportMeta {
   slug: string;
@@ -48,6 +50,18 @@ interface Entry {
 
 /** Newest report first, the same order as the reports index. */
 const ENTRIES = [
+  {
+    report: millionHomes.REPORT,
+    h1: "Million-Dollar Homes by State: How Many Homes Are Worth $1 Million or More",
+    tables: "B25075, B25077, B25103, B19013",
+    extraSource: `Freddie Mac Primary Mortgage Market Survey, ${millionHomes.AFFORDABILITY_PINNED.rateDate} (the mortgage affordability report's rate, used for a $1 million what-if home)`,
+  },
+  {
+    report: incomeByAge.REPORT,
+    h1: "Household Income by Age by State: What Each Age Group Earns",
+    tables: "B19049, B19037, B19013, B25077, B25103",
+    extraSource: `Freddie Mac Primary Mortgage Market Survey, ${incomeByAge.AFFORDABILITY_PINNED.rateDate} (the mortgage affordability report's rate, used for the payment on the median home)`,
+  },
   {
     report: rentByBedroom.REPORT,
     h1: "Rent by Bedroom Count by State: What Studios Through 3 Bedrooms Cost",
@@ -243,6 +257,18 @@ export const PINNED_RATES: PinnedRate[] = [
     slug: sixFigure.REPORT.slug,
     rate: sixFigure.AFFORDABILITY_PINNED.rate,
     date: sixFigure.AFFORDABILITY_PINNED.rateDate,
+    note: "uses the terms of the mortgage affordability report",
+  },
+  {
+    slug: incomeByAge.REPORT.slug,
+    rate: incomeByAge.AFFORDABILITY_PINNED.rate,
+    date: incomeByAge.AFFORDABILITY_PINNED.rateDate,
+    note: "uses the terms of the mortgage affordability report",
+  },
+  {
+    slug: millionHomes.REPORT.slug,
+    rate: millionHomes.AFFORDABILITY_PINNED.rate,
+    date: millionHomes.AFFORDABILITY_PINNED.rateDate,
     note: "uses the terms of the mortgage affordability report",
   },
 ].map((p) => {

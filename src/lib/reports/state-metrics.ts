@@ -1,6 +1,6 @@
 /**
  * Figures for the state pages (/states/[state]). Every value, national value, rank, and margin of error
- * is read from the fifteen report data modules and formatted with the same helpers the report pages use;
+ * is read from the seventeen report data modules and formatted with the same helpers the report pages use;
  * no number is typed in here.
  *
  * Ranks compare the 50 states and DC (51 places). A metric that a report ranks by carries that report's
@@ -23,6 +23,8 @@ import * as investment from "./investment-income-by-state";
 import * as education from "./education-earnings-by-state";
 import * as homeownership from "./homeownership-rate-by-state";
 import * as rentByBedroom from "./rent-by-bedroom-by-state";
+import * as incomeByAge from "./income-by-age-by-state";
+import * as millionHomes from "./million-dollar-homes-by-state";
 import { ACS_YEARS, PRESS_ROWS, reportH1, type ReportSlug } from "./press";
 import { PILOT_STATES, type PilotStateSlug } from "./pilot-states";
 
@@ -184,6 +186,8 @@ const N = investment;
 const U = education;
 const H = homeownership;
 const D = rentByBedroom;
+const G = incomeByAge;
+const V = millionHomes;
 
 /** First metric of each report is the one the press page shows as the report's key figure. */
 export const METRICS: Metric[] = [
@@ -539,6 +543,62 @@ export const METRICS: Metric[] = [
     fmt: "usd",
     value: (r) => r.need[D.TWO].value,
     moe: (r) => r.need[D.TWO].moe,
+  }),
+
+  // Household income by age
+  defineMetric(G.STATE_RESULTS, G.US_RESULT, {
+    id: "age-income-25-44",
+    report: G.REPORT.slug,
+    label: "Median household income, householders 25 to 44",
+    phrase: "median household income of householders 25 to 44",
+    sub: "Per year, households whose householder is 25 to 44 years old",
+    fmt: "usd",
+    value: (r) => r.ages[G.AGE.from25to44].median.value,
+    moe: (r) => r.ages[G.AGE.from25to44].median.moe,
+    reportRank: "highest-first",
+  }),
+  defineMetric(G.STATE_RESULTS, G.US_RESULT, {
+    id: "age-income-45-64",
+    report: G.REPORT.slug,
+    label: "Median household income, householders 45 to 64",
+    phrase: "median household income of householders 45 to 64",
+    sub: "Per year, households whose householder is 45 to 64 years old",
+    fmt: "usd",
+    value: (r) => r.ages[G.AGE.from45to64].median.value,
+    moe: (r) => r.ages[G.AGE.from45to64].median.moe,
+  }),
+  defineMetric(G.STATE_RESULTS, G.US_RESULT, {
+    id: "age-income-65",
+    report: G.REPORT.slug,
+    label: "Median household income, householders 65 and over",
+    phrase: "median household income of householders 65 and over",
+    sub: "Per year, households whose householder is 65 years or older",
+    fmt: "usd",
+    value: (r) => r.ages[G.AGE.over65].median.value,
+    moe: (r) => r.ages[G.AGE.over65].median.moe,
+  }),
+
+  // Million-dollar homes
+  defineMetric(V.STATE_RESULTS, V.US_RESULT, {
+    id: "million-share",
+    report: V.REPORT.slug,
+    label: "Owner-occupied homes worth $1 million or more",
+    phrase: "share of owner-occupied homes worth $1 million or more",
+    sub: "As a share of all owner-occupied homes, owners' own estimate of value",
+    fmt: "pct1",
+    value: (r) => r.over1mShare.pct,
+    moe: (r) => r.over1mShare.moe,
+    reportRank: "highest-first",
+  }),
+  defineMetric(V.STATE_RESULTS, V.US_RESULT, {
+    id: "million-need",
+    report: V.REPORT.slug,
+    label: `Income needed for a $1 million home at the ${V.AFFORDABILITY_PINNED.guidelinePct}% guideline`,
+    phrase: `income needed for a $1 million home at the ${V.AFFORDABILITY_PINNED.guidelinePct}% guideline`,
+    sub: `Per year, principal, interest, and property tax at this state's effective tax rate, ${V.AFFORDABILITY_PINNED.downPaymentPct}% down`,
+    fmt: "usd",
+    value: (r) => r.incomeNeeded.value,
+    moe: (r) => r.incomeNeeded.moe,
   }),
 ];
 

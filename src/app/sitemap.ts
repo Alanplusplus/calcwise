@@ -53,6 +53,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/reports/education-earnings-by-state`, lastModified: new Date("2026-12-01"), changeFrequency: "monthly" as const, priority: 0.8 },
     { url: `${base}/reports/homeownership-rate-by-state`, lastModified: new Date("2026-12-05"), changeFrequency: "monthly" as const, priority: 0.8 },
     { url: `${base}/reports/rent-by-bedroom-by-state`, lastModified: new Date("2026-12-05"), changeFrequency: "monthly" as const, priority: 0.8 },
+    { url: `${base}/reports/income-by-age-by-state`, lastModified: new Date("2026-12-09"), changeFrequency: "monthly" as const, priority: 0.8 },
+    { url: `${base}/reports/million-dollar-homes-by-state`, lastModified: new Date("2026-12-09"), changeFrequency: "monthly" as const, priority: 0.8 },
     // The press page and the state pages are built from the report data, so they change when a report does.
     { url: `${base}/reports/press`, lastModified: new Date(LATEST_REPORT_DATE), changeFrequency: "monthly" as const, priority: 0.6 },
     ...PILOT_STATES.map((s) => ({
