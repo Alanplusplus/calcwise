@@ -1,5 +1,5 @@
 /**
- * Data dictionary for the seventeen CSV downloads.
+ * Data dictionary for the nineteen CSV downloads.
  *
  * The rows are generated from each report's CSV_HEADER, so the dictionary always lists exactly the
  * columns the file has, in the file's order. TypeScript refuses to compile when a column has no entry
@@ -27,6 +27,8 @@ import * as homeownership from "./homeownership-rate-by-state";
 import * as rentByBedroom from "./rent-by-bedroom-by-state";
 import * as incomeByAge from "./income-by-age-by-state";
 import * as millionHomes from "./million-dollar-homes-by-state";
+import * as stay from "./length-of-homeownership-by-state";
+import * as dualIncome from "./dual-income-families-by-state";
 import { csvFilename } from "./csv";
 import type { ReportSlug } from "./press";
 
@@ -692,8 +694,93 @@ const millionHomesDict = build(MH.slug, MH, millionHomes.CSV_HEADER, "1 = the hi
   income_needed_for_1m_home_over_median_income_ratio: d("ratio", "That income divided by the median household income", `${MH_PAY}; B19013`),
 });
 
+// ---- Length of homeownership ------------------------------------------------------------------------------------------------
+
+const LS = stay.REPORT;
+const LS_PAY = `Calculated from B25077, B25038, B25039; Freddie Mac PMMS (affordability report's rate, week of ${stay.AFFORDABILITY_PINNED.rateDate})`;
+const LS_OWN = (period: string) => `Owner-occupied homes whose householder moved in ${period}, as a share of all owner-occupied homes`;
+const LS_RENT = (period: string) => `Renter-occupied homes whose householder moved in ${period}, as a share of all renter-occupied homes`;
+
+const stayDict = build(LS.slug, LS, stay.CSV_HEADER, "1 = the longest median stay of owner householders (ties broken by the share of owners who moved in 2009 or earlier)", {
+  occupied_housing_units: d("housing units", "Occupied housing units, which is the number of households", "B25038_001"),
+  owner_occupied_units: d("housing units", "Owner-occupied housing units", "B25038_002"),
+  renter_occupied_units: d("housing units", "Renter-occupied housing units", "B25038_009"),
+  owner_median_year_moved_in: d("year", "Median year the owner householder moved into the unit, rounded to a whole year by the Census Bureau", "B25039_002"),
+  owner_median_years_in_home: d("years", `The ${LS.acsYear} survey year minus the median year the owner householder moved in: about how many years the median owner has lived in the home so far. The report ranks places by this figure. The margin of error is the margin of the year`, "Calculated from B25039_002"),
+  owners_moved_in_2023_or_later_pct: d(PCT, LS_OWN("in 2023 or later"), "B25038_003"),
+  owners_moved_in_2020_to_2022_pct: d(PCT, LS_OWN("from 2020 to 2022"), "B25038_004"),
+  owners_moved_in_2010_to_2019_pct: d(PCT, LS_OWN("from 2010 to 2019"), "B25038_005"),
+  owners_moved_in_2000_to_2009_pct: d(PCT, LS_OWN("from 2000 to 2009"), "B25038_006"),
+  owners_moved_in_1990_to_1999_pct: d(PCT, LS_OWN("from 1990 to 1999"), "B25038_007"),
+  owners_moved_in_1989_or_earlier_pct: d(PCT, LS_OWN("in 1989 or earlier"), "B25038_008"),
+  owners_moved_in_2020_or_later_pct: d(PCT, LS_OWN("in 2020 or later (five years or less so far)"), "B25038_003 to _004"),
+  owners_moved_in_2019_or_earlier_pct: d(PCT, LS_OWN("in 2019 or earlier (at least about six years so far)"), "B25038_005 to _008"),
+  owners_moved_in_2009_or_earlier_units: d("owner-occupied housing units", "Owner-occupied homes whose householder moved in during 2009 or earlier (at least about sixteen years so far)", "B25038_006 to _008"),
+  owners_moved_in_2009_or_earlier_pct: d(PCT, LS_OWN("in 2009 or earlier (at least about sixteen years so far)"), "B25038_006 to _008"),
+  owners_moved_in_1999_or_earlier_pct: d(PCT, LS_OWN("in 1999 or earlier (at least about twenty-six years so far)"), "B25038_007 to _008"),
+  renters_moved_in_2023_or_later_pct: d(PCT, LS_RENT("in 2023 or later"), "B25038_010"),
+  renters_moved_in_2020_to_2022_pct: d(PCT, LS_RENT("from 2020 to 2022"), "B25038_011"),
+  renters_moved_in_2010_to_2019_pct: d(PCT, LS_RENT("from 2010 to 2019"), "B25038_012"),
+  renters_moved_in_2000_to_2009_pct: d(PCT, LS_RENT("from 2000 to 2009"), "B25038_013"),
+  renters_moved_in_1990_to_1999_pct: d(PCT, LS_RENT("from 1990 to 1999"), "B25038_014"),
+  renters_moved_in_1989_or_earlier_pct: d(PCT, LS_RENT("in 1989 or earlier"), "B25038_015"),
+  renters_moved_in_2019_or_earlier_pct: d(PCT, LS_RENT("in 2019 or earlier (at least about six years so far)"), "B25038_012 to _015"),
+  owners_over_renters_in_home_6_plus_years_ratio: d("ratio", "Share of owners who moved in 2019 or earlier divided by the share of renters who moved in 2019 or earlier", "Calculated from B25038"),
+  homeownership_rate_pct: d(PCT, "Owner-occupied homes as a share of all occupied homes, the same figure as in the homeownership rate report", "B25003_002, _001"),
+  median_home_value_usd: d(USD, "Median value of owner-occupied housing units", "B25077_001"),
+  mortgage_rate_pct: d(
+    PCT,
+    `Freddie Mac PMMS 30-year fixed-rate average for the week of ${stay.AFFORDABILITY_PINNED.rateDate}, the affordability report's rate, fixed for the whole report: the same value in every row`,
+    "Freddie Mac PMMS",
+  ),
+  monthly_principal_interest_on_median_home_usd: d(USD_MO, `Principal and interest on the median home, ${stay.AFFORDABILITY_PINNED.downPaymentPct}% down, ${stay.AFFORDABILITY_PINNED.termYears}-year fixed at the report rate`, LS_PAY),
+  principal_repaid_in_median_owner_stay_usd: d(USD, "Loan principal repaid after as many years of payments as the median owner has lived in the home, on the median home at the report's terms. The margin of error reflects the margin of the median year only", LS_PAY),
+  principal_repaid_in_median_owner_stay_pct_of_loan: d(PCT, "That principal as a percent of the original loan", LS_PAY),
+  interest_paid_in_median_owner_stay_usd: d(USD, "Interest paid over the same years of payments (twelve payments a year times the monthly principal and interest, minus the principal repaid)", LS_PAY),
+});
+
+// ---- Dual-income families ---------------------------------------------------------------------------------------------------
+
+const DI = dualIncome.REPORT;
+const DI_PAY = `Calculated from B19121, B25077, B25103; Freddie Mac PMMS (affordability report's rate, week of ${dualIncome.AFFORDABILITY_PINNED.rateDate})`;
+const DI_FAM = (earners: string) => `Families with ${earners} in the past 12 months`;
+const DI_SHARE = (earners: string) => `Families with ${earners}, as a share of all families`;
+const DI_MED = (earners: string) => `Median family income of families with ${earners}`;
+const DI_TOP = ". 250001 means the Census Bureau top-coded the median at $250,000 or more; no margin of error is published and 0 is stored";
+
+const dualIncomeDict = build(DI.slug, DI, dualIncome.CSV_HEADER, "1 = the highest median family income of families with two earners", {
+  families: d("families", "Families (a householder and relatives living with them)", "B19122_001"),
+  families_no_earners: d("families", DI_FAM("no earners"), "B19122_002"),
+  families_no_earners_pct: d(PCT, DI_SHARE("no earners"), "B19122_002"),
+  families_one_earner: d("families", DI_FAM("one earner"), "B19122_003"),
+  families_one_earner_pct: d(PCT, DI_SHARE("one earner"), "B19122_003"),
+  families_two_earners: d("families", DI_FAM("two earners"), "B19122_004"),
+  families_two_earners_pct: d(PCT, DI_SHARE("two earners"), "B19122_004"),
+  families_three_plus_earners: d("families", DI_FAM("three or more earners"), "B19122_005"),
+  families_three_plus_earners_pct: d(PCT, DI_SHARE("three or more earners"), "B19122_005"),
+  families_two_plus_earners_pct: d(PCT, DI_SHARE("two or more earners"), "B19122_004, _005"),
+  median_family_income_all_usd: d(USD_YR, "Median family income of all families", "B19121_001"),
+  median_family_income_no_earners_usd: d(USD_YR, DI_MED("no earners"), "B19121_002"),
+  median_family_income_one_earner_usd: d(USD_YR, DI_MED("one earner"), "B19121_003"),
+  median_family_income_two_earners_usd: d(USD_YR, `${DI_MED("two earners")}. The report ranks places by this figure${DI_TOP}`, "B19121_004"),
+  median_family_income_three_plus_earners_usd: d(USD_YR, DI_MED("three or more earners"), "B19121_005"),
+  two_earner_minus_one_earner_median_usd: d(USD_YR, `Median family income of two-earner families minus that of one-earner families: what separates the two groups, not what a second job adds to one family. A lower bound where the two-earner median is top-coded`, "Calculated from B19121_004, _003"),
+  two_earner_over_one_earner_median_ratio: d("ratio", "Median family income of two-earner families divided by that of one-earner families. A lower bound where the two-earner median is top-coded", "Calculated from B19121_004, _003"),
+  mortgage_rate_pct: d(
+    PCT,
+    `Freddie Mac PMMS 30-year fixed-rate average for the week of ${dualIncome.AFFORDABILITY_PINNED.rateDate}, the affordability report's rate, fixed for the whole report: the same value in every row`,
+    "Freddie Mac PMMS",
+  ),
+  monthly_payment_on_median_home_usd: d(USD_MO, `Principal, interest, and property tax on the median home (${dualIncome.AFFORDABILITY_PINNED.downPaymentPct}% down, ${dualIncome.AFFORDABILITY_PINNED.termYears}-year fixed at the report rate), the same figure as in the mortgage affordability report`, DI_PAY),
+  income_needed_for_median_home_at_28pct_usd: d(USD_YR, `Annual income at which that payment equals the affordability report's ${dualIncome.AFFORDABILITY_PINNED.guidelinePct}% guideline`, DI_PAY),
+  home_payment_pct_of_one_earner_median_income: d(PCT, "That payment as a percent of the monthly median family income of one-earner families. The margin of error reflects the income only", DI_PAY),
+  home_payment_pct_of_two_earner_median_income: d(PCT, "That payment as a percent of the monthly median family income of two-earner families. An upper bound where the median is top-coded. The margin of error reflects the income only", DI_PAY),
+});
+
 /** Newest report first, the same order as the press page table. */
 export const DICTIONARIES: Dictionary[] = [
+  dualIncomeDict,
+  stayDict,
   millionHomesDict,
   incomeByAgeDict,
   rentByBedroomDict,

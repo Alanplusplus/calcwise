@@ -1,6 +1,6 @@
 /**
  * Figures for the state pages (/states/[state]). Every value, national value, rank, and margin of error
- * is read from the seventeen report data modules and formatted with the same helpers the report pages use;
+ * is read from the nineteen report data modules and formatted with the same helpers the report pages use;
  * no number is typed in here.
  *
  * Ranks compare the 50 states and DC (51 places). A metric that a report ranks by carries that report's
@@ -25,6 +25,8 @@ import * as homeownership from "./homeownership-rate-by-state";
 import * as rentByBedroom from "./rent-by-bedroom-by-state";
 import * as incomeByAge from "./income-by-age-by-state";
 import * as millionHomes from "./million-dollar-homes-by-state";
+import * as stay from "./length-of-homeownership-by-state";
+import * as dualIncome from "./dual-income-families-by-state";
 import { ACS_YEARS, PRESS_ROWS, reportH1, type ReportSlug } from "./press";
 import { PILOT_STATES, type PilotStateSlug } from "./pilot-states";
 
@@ -46,6 +48,7 @@ const FORMATS = {
   ratio2: { value: (n) => `${n.toFixed(2)}x`, moe: (n) => `±${n.toFixed(2)}` },
   dec2: { value: (n) => n.toFixed(2), moe: (n) => `±${n.toFixed(3)}` },
   min1: { value: (n) => `${n.toFixed(1)} minutes`, moe: (n) => `±${n.toFixed(2)} minutes` },
+  yr0: { value: (n) => `${Math.round(n)} years`, moe: (n) => `±${Math.round(n)} ${Math.round(n) === 1 ? "year" : "years"}` },
 } satisfies Record<string, Format>;
 
 type FormatKey = keyof typeof FORMATS;
@@ -76,11 +79,11 @@ interface Def<Row> {
   fmt: FormatKey;
   value: (r: Without<Row>) => number;
   /** 90% margin of error, in the unit of the value */
-  moe?: (r: Without<Row>) => number;
+  moe?: (r: Without<Row>) => number | undefined;
   /** Range from the report's conservative calculation at the 90% margins of its inputs */
   range?: (r: Without<Row>) => [number, number];
   /** Extra fact about this one value, such as the published bracket an estimate falls in */
-  note?: (r: Without<Row>) => string;
+  note?: (r: Without<Row>) => string | undefined;
   /** Set when this is the figure the report ranks by; the report's own rank is then used */
   reportRank?: "highest-first" | "lowest-first";
 }
@@ -188,6 +191,8 @@ const H = homeownership;
 const D = rentByBedroom;
 const G = incomeByAge;
 const V = millionHomes;
+const Y = stay;
+const F = dualIncome;
 
 /** First metric of each report is the one the press page shows as the report's key figure. */
 export const METRICS: Metric[] = [
@@ -599,6 +604,63 @@ export const METRICS: Metric[] = [
     fmt: "usd",
     value: (r) => r.incomeNeeded.value,
     moe: (r) => r.incomeNeeded.moe,
+  }),
+
+  // Length of homeownership
+  defineMetric(Y.STATE_RESULTS, Y.US_RESULT, {
+    id: "stay-owner-years",
+    report: Y.REPORT.slug,
+    label: "Years the median owner has lived in their home",
+    phrase: "number of years the median owner has lived in their home",
+    sub: "The survey year minus the median year the owner householder moved in; the Census Bureau rounds that year to a whole year, so places within a year or two of each other are best read as one tier",
+    fmt: "yr0",
+    value: (r) => r.ownYears.value,
+    moe: (r) => r.ownYears.moe,
+    reportRank: "highest-first",
+  }),
+  defineMetric(Y.STATE_RESULTS, Y.US_RESULT, {
+    id: "stay-renter-recent",
+    report: Y.REPORT.slug,
+    label: "Renters who moved in during 2023 or later",
+    phrase: "share of renters who moved into their home in 2023 or later",
+    sub: "As a share of all renter-occupied homes",
+    fmt: "pct1",
+    value: (r) => r.rentSince2023.share.pct,
+    moe: (r) => r.rentSince2023.share.moe,
+  }),
+
+  // Dual-income families
+  defineMetric(F.STATE_RESULTS, F.US_RESULT, {
+    id: "dual-two-earner-median",
+    report: F.REPORT.slug,
+    label: "Median family income, two-earner families",
+    phrase: "median family income of families with two earners",
+    sub: "Per year, families with two members who had earnings in the past 12 months. A median of $250,001 is top-coded and means $250,000 or more, with no margin of error",
+    fmt: "usd",
+    value: (r) => r.groups[F.EARN.two].median.value,
+    moe: (r) => (r.groups[F.EARN.two].topCoded ? undefined : r.groups[F.EARN.two].median.moe),
+    note: (r) => (r.groups[F.EARN.two].topCoded ? "Top-coded: the Census Bureau reports $250,001 for a median of $250,000 or more and publishes no margin of error" : undefined),
+    reportRank: "highest-first",
+  }),
+  defineMetric(F.STATE_RESULTS, F.US_RESULT, {
+    id: "dual-share",
+    report: F.REPORT.slug,
+    label: "Families with two or more earners",
+    phrase: "share of families with two or more earners",
+    sub: "As a share of all families (a householder and relatives living with them)",
+    fmt: "pct1",
+    value: (r) => r.twoPlus.share.pct,
+    moe: (r) => r.twoPlus.share.moe,
+  }),
+  defineMetric(F.STATE_RESULTS, F.US_RESULT, {
+    id: "dual-payment-one",
+    report: F.REPORT.slug,
+    label: "Median-home payment as a share of one-earner family income",
+    phrase: "monthly payment on the median home as a share of the median income of one-earner families",
+    sub: `Principal, interest, and property tax on the median home, ${F.AFFORDABILITY_PINNED.downPaymentPct}% down, ${F.AFFORDABILITY_PINNED.termYears}-year fixed at ${F.AFFORDABILITY_PINNED.rate.toFixed(2)}% (Freddie Mac PMMS, week of ${F.AFFORDABILITY_PINNED.rateDate})`,
+    fmt: "pct1",
+    value: (r) => r.oneShare.pct,
+    moe: (r) => r.oneShare.moe,
   }),
 ];
 

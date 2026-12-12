@@ -15,6 +15,8 @@ import { REPORT as HOMEOWNERSHIP, US_RESULT as HOMEOWNERSHIP_US, STATE_RESULTS a
 import { REPORT as BEDROOM, US_RESULT as BEDROOM_US, STATE_RESULTS as BEDROOM_STATES } from "./rent-by-bedroom-by-state";
 import { REPORT as INCOME_AGE, US_RESULT as INCOME_AGE_US, STATE_RESULTS as INCOME_AGE_STATES, AGE as INCOME_AGE_IDX } from "./income-by-age-by-state";
 import { REPORT as MILLION, US_RESULT as MILLION_US, STATE_RESULTS as MILLION_STATES } from "./million-dollar-homes-by-state";
+import { REPORT as STAY, US_RESULT as STAY_US, STATE_RESULTS as STAY_STATES } from "./length-of-homeownership-by-state";
+import { REPORT as DUAL, US_RESULT as DUAL_US, AFFORDABILITY_PINNED as DUAL_PINNED } from "./dual-income-families-by-state";
 
 export interface ReportListing {
   slug: string;
@@ -27,6 +29,24 @@ export interface ReportListing {
 }
 
 export const reports: ReportListing[] = [
+  {
+    slug: DUAL.slug,
+    path: DUAL.path,
+    title: "Dual-Income Families by State: How Much a Second Earner Adds",
+    description: `Median family income of families with one, two, and three or more earners in all 50 states and DC ($${DUAL_US.groups[1].median.value.toLocaleString("en-US")} with one earner and $${DUAL_US.groups[2].median.value.toLocaleString("en-US")} with two nationally), how many families have two or more earners (${DUAL_US.twoPlus.share.pct.toFixed(1)}%), and what the payment on the median home takes of each (${DUAL_US.oneShare.pct.toFixed(1)}% of a one-earner family's income, ${DUAL_US.twoShare.pct.toFixed(1)}% of a two-earner family's at ${DUAL_PINNED.rate.toFixed(2)}%).`,
+    datePublished: DUAL.datePublished,
+    dateModified: DUAL.dateModified,
+    dataSource: `Census ACS ${DUAL.acsYear} 1-year (B19122, B19121, B25077, B25103) and Freddie Mac PMMS`,
+  },
+  {
+    slug: STAY.slug,
+    path: STAY.path,
+    title: "Length of Homeownership by State: How Long Owners and Renters Stay Put",
+    description: `Years the median owner has lived in their home (${STAY_US.ownYears.value} nationally) in all 50 states and DC, from ${STAY_STATES[STAY_STATES.length - 1].ownYears.value} to ${STAY_STATES[0].ownYears.value}, the share of owners who moved in before 2010 (${STAY_US.own16plus.share.pct.toFixed(1)}%), how often renters move (${STAY_US.rentSince2023.share.pct.toFixed(1)}% moved in during 2023 or later), and how much principal a stay that long repays at today's rate.`,
+    datePublished: STAY.datePublished,
+    dateModified: STAY.dateModified,
+    dataSource: `Census ACS ${STAY.acsYear} 1-year (B25038, B25039, B25003, B25077) and Freddie Mac PMMS`,
+  },
   {
     slug: MILLION.slug,
     path: MILLION.path,

@@ -1,5 +1,5 @@
 /**
- * Facts about the seventeen state reports that the press page, the state pages, and the reports' own
+ * Facts about the nineteen state reports that the press page, the state pages, and the reports' own
  * "Cite or reuse" sections share. Dates, ACS years, rates, and paths are read from each report's REPORT
  * object; nothing numeric is typed in here.
  *
@@ -27,6 +27,8 @@ import * as homeownership from "./homeownership-rate-by-state";
 import * as rentByBedroom from "./rent-by-bedroom-by-state";
 import * as incomeByAge from "./income-by-age-by-state";
 import * as millionHomes from "./million-dollar-homes-by-state";
+import * as stay from "./length-of-homeownership-by-state";
+import * as dualIncome from "./dual-income-families-by-state";
 
 interface ReportMeta {
   slug: string;
@@ -50,6 +52,18 @@ interface Entry {
 
 /** Newest report first, the same order as the reports index. */
 const ENTRIES = [
+  {
+    report: dualIncome.REPORT,
+    h1: "Dual-Income Families by State: How Much a Second Earner Adds",
+    tables: "B19122, B19121, B25077, B25103, B19013",
+    extraSource: `Freddie Mac Primary Mortgage Market Survey, ${dualIncome.AFFORDABILITY_PINNED.rateDate} (the mortgage affordability report's rate, used for the payment on the median home)`,
+  },
+  {
+    report: stay.REPORT,
+    h1: "Length of Homeownership by State: How Long Owners and Renters Stay Put",
+    tables: "B25038, B25039, B25003, B25077, B19013",
+    extraSource: `Freddie Mac Primary Mortgage Market Survey, ${stay.AFFORDABILITY_PINNED.rateDate} (the mortgage affordability report's rate, used for a what-if on the principal repaid in a typical stay)`,
+  },
   {
     report: millionHomes.REPORT,
     h1: "Million-Dollar Homes by State: How Many Homes Are Worth $1 Million or More",
@@ -269,6 +283,18 @@ export const PINNED_RATES: PinnedRate[] = [
     slug: millionHomes.REPORT.slug,
     rate: millionHomes.AFFORDABILITY_PINNED.rate,
     date: millionHomes.AFFORDABILITY_PINNED.rateDate,
+    note: "uses the terms of the mortgage affordability report",
+  },
+  {
+    slug: stay.REPORT.slug,
+    rate: stay.AFFORDABILITY_PINNED.rate,
+    date: stay.AFFORDABILITY_PINNED.rateDate,
+    note: "uses the terms of the mortgage affordability report",
+  },
+  {
+    slug: dualIncome.REPORT.slug,
+    rate: dualIncome.AFFORDABILITY_PINNED.rate,
+    date: dualIncome.AFFORDABILITY_PINNED.rateDate,
     note: "uses the terms of the mortgage affordability report",
   },
 ].map((p) => {
